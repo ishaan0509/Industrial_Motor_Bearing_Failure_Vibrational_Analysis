@@ -1,0 +1,5 @@
+.DS_Store
+.claude/
+.vercel
+__pycache__/
+python/cwru_data/

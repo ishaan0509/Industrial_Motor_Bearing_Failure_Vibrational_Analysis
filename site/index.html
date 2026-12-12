@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor Bearing Monitor | Team FGPA</title>
+<meta name="description" content="Crack a bearing in a 3D motor and watch an edge vibration monitor find it. OVERCLOCK 2027, PS-03.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ff8c00' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ff8c00'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#live"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="5"/><g id="logo-balls"></g></svg><span>Motor Bearing Monitor</span></a>
+  <nav aria-label="Pages"><a href="#live">Live motor</a><a href="#proof">Test results</a><a href="#fleet">Fleet</a><a href="#method">Method and files</a></nav>
+  <span class="team">Team FGPA, OVERCLOCK 2027</span>
+</header>
+
+<main id="live" class="view">
+  <h1 class="sr">Live motor</h1>
+  <div class="lab">
+    <section class="stage" id="stage" aria-label="3D motor">
+      <div class="prompt" id="prompt">Click the outer race, inner race or a ball to crack it</div>
+      <span class="tag" data-anchor="BPFO">Outer race</span><span class="tag" data-anchor="BPFI">Inner race</span><span class="tag" data-anchor="BSF">Ball</span><span class="tag hw" data-anchor="SENSOR">MEMS sensor</span><span class="tag hw" data-anchor="NODE">Edge node</span>
+      <p class="slow" id="slow">Motion shown about 110 times slower. Signals are full speed.</p>
+    </section>
+
+    <section class="verdict" aria-label="Diagnosis" aria-live="polite">
+      <div class="state" id="state"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="state-icon"/></svg><strong id="state-name">Normal</strong></div>
+      <p id="state-text">Collecting the first five windows.</p>
+      <div class="hi"><b id="hi">100</b><span>Health Index<br>out of 100</span></div>
+      <div class="scale" id="hi-scale" aria-hidden="true"><i style="flex:40"></i><i style="flex:20"></i><i style="flex:20"></i><i style="flex:20"></i><u id="hi-mark"></u></div>
+      <div class="scale-l" aria-hidden="true"><span style="flex:40">Critical</span><span style="flex:20">Warning</span><span style="flex:20">Watch</span><span style="flex:20">Normal</span></div>
+      <dl class="kpi">
+        <div><dt>Fault ratio Rf</dt><dd id="k-rf"></dd></div><div><dt>ISO 20816-3 zone</dt><dd id="k-iso"></dd></div>
+        <div><dt>Velocity</dt><dd id="k-vel"></dd></div><div><dt>Excess kurtosis</dt><dd id="k-kur"></dd></div>
+        <div><dt>Crest factor</dt><dd id="k-cf"></dd></div><div><dt>Acceleration RMS</dt><dd id="k-rms"></dd></div>
+      </dl>
+      <p class="truth" id="truth"></p>
+    </section>
+  </div>
+
+  <section class="controls" aria-label="Controls">
+    <fieldset><legend>Signal source</legend><div class="seg" id="source"><button data-v="sim" aria-pressed="true">Simulated motor</button><button data-v="real" aria-pressed="false">Real recording</button></div></fieldset>
+    <fieldset><legend>Bearing condition</legend><div class="seg" id="fault"><button data-v="" aria-pressed="true">Healthy</button><button data-v="BPFO" aria-pressed="false">Outer race</button><button data-v="BPFI" aria-pressed="false">Inner race</button><button data-v="BSF" aria-pressed="false">Ball</button></div></fieldset>
+    <label class="rng" id="sev-wrap"><span>Damage <output id="sev-o">30%</output></span><input type="range" id="sev" min="5" max="100" value="30"></label>
+    <fieldset id="size-wrap" hidden><legend>Defect size</legend><div class="seg" id="size"><button data-v="0.007" aria-pressed="true">0.007&Prime;</button><button data-v="0.014" aria-pressed="false">0.014&Prime;</button><button data-v="0.021" aria-pressed="false">0.021&Prime;</button></div></fieldset>
+    <label class="rng" id="rpm-wrap"><span>Speed <output id="rpm-o">1797 rpm</output></span><input type="range" id="rpm" min="900" max="1800" step="3" value="1797"></label>
+    <label class="rng"><span>Added noise <output id="snr-o">none</output></span><input type="range" id="snr" min="0" max="5" value="0"></label>
+    <div class="acts"><button id="restart" class="btn">Restart motor</button><button id="hear-raw" class="btn">Hear raw signal</button><button id="hear-env" class="btn">Hear filtered signal</button><button id="game" class="btn pri">Hide a fault from the monitor</button></div>
+  </section>
+  <div class="game" id="game-box" hidden><p id="game-text"></p><button class="btn" id="game-end">Show the motor again</button></div>
+
+  <section class="node" aria-label="Virtual hardware">
+    <h2>Inside the virtual node</h2>
+    <div class="chain">
+      <div><h3>Sensor</h3><p>IIS3DWB, radial axis, &plusmn;16 g, 16-bit</p><b id="n-sens"></b></div>
+      <div><h3>Edge processor</h3><p>STM32H7 or ESP32-S3, 8 stages</p><b id="n-mcu"></b></div>
+      <div><h3>Status LED</h3><p>Graded RGB</p><b id="n-led"></b></div>
+      <div><h3>Relay</h3><p>Dry contact, trips on Critical</p><b id="n-rel"></b></div>
+      <div class="wide"><h3>Uplink</h3><p id="n-up"></p><pre id="packet"></pre></div>
+    </div>
+  </section>
+
+  <section aria-label="Signal processing">
+    <h2>Why the envelope matters</h2>
+    <p class="lead" id="why"></p>
+    <div class="two">
+      <figure><figcaption>Raw FFT <small>Stage 2</small></figcaption><div id="c-raw" class="h260"></div></figure>
+      <figure><figcaption>Envelope spectrum <small>Stage 6</small></figcaption><div id="c-env" class="h260"></div></figure>
+    </div>
+    <div class="three">
+      <figure><figcaption>Vibration from the sensor <small>Stage 1</small></figcaption><div id="c-sig" class="h150"></div></figure>
+      <figure><figcaption>Impulsiveness of each band (excess kurtosis) <small>Stage 3</small></figcaption><div id="c-band"></div></figure>
+      <figure><figcaption>Band-passed signal and its envelope <small>Stages 4 and 5</small></figcaption><div id="c-flt" class="h150"></div></figure>
+      <figure><figcaption>Fault ratio Rf, cutoff 3.0 <small>Stage 7</small></figcaption><div id="c-rf"></div></figure>
+      <figure><figcaption>Last five windows, 3 must agree <small>Stage 8</small></figcaption><div id="c-votes" class="votes"></div></figure>
+      <figure><figcaption>Health Index, last minute <small>Trend</small></figcaption><div id="c-hi" class="h150"></div></figure>
+    </div>
+  </section>
+</main>
+
+<main id="proof" class="view" hidden></main>
+
+<main id="fleet" class="view" hidden>
+  <h1>One gateway, a whole line of motors</h1>
+  <p class="lead">These 24 motors are simulated. Each one runs the same 8-stage pipeline as the live motor. Pick one to open it.</p>
+  <div class="fleet-sum" id="fleet-sum"></div>
+  <div class="tiles" id="tiles"></div>
+  <h2>What monitoring costs</h2>
+  <div class="cost"><label class="rng"><span>Motors in the plant <output id="m-o">24</output></span><input type="range" id="m" min="1" max="200" value="24"></label><div id="cost"></div></div>
+  <p class="note">Uses the Slide 6 estimates: about &#8377;6,500 per node against &#8377;50,000 to &#8377;1,00,000 per motor for commercial online monitors. Gateways are counted at 25 motors each and are not priced here.</p>
+</main>
+
+<main id="method" class="view" hidden></main>
+<footer><p>Real data: <a href="https://engineering.case.edu/bearingdatacenter">CWRU Bearing Data Center</a> and <a href="https://data.nasa.gov/dataset/ims-bearings">NASA IMS Bearings</a>. All processing runs in this browser.</p></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
