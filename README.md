@@ -85,7 +85,7 @@ $$BSF = \frac{D}{2d} f_r \left(1 - \left(\frac{d}{D}\cos\phi\right)^2\right) \qq
 
 The envelope and the fault ratio are
 
-$$A[n] = \sqrt{y^2[n] + \mathcal{H}\{y[n]\}^2} \qquad R_f = \frac{M_f}{P_N + \varepsilon}$$
+$$A[n] = \sqrt{y^2[n] + \mathcal{H}\lbrace y[n]\rbrace^2} \qquad R_f = \frac{M_f}{P_N + \varepsilon}$$
 
 where $M_f$ is the envelope peak at the fault frequency and $P_N$ is the median noise around it.
 
